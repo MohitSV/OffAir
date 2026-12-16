@@ -1,0 +1,54 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+label=io.github.mohitsv.offair
+domain="gui/$(id -u)"
+dir="$HOME/Library/Application Support/OffAir"
+bin="$dir/offair"
+plist="$HOME/Library/LaunchAgents/$label.plist"
+build() {
+  mkdir -p .build
+  xcrun swiftc -O -warnings-as-errors src/*.swift -o .build/offair
+}
+stop() {
+  if launchctl print "$domain/$label" >/dev/null 2>&1; then
+    launchctl bootout "$domain/$label"
+  fi
+}
+case "${1:-help}" in
+  build) build ;;
+  run|check)
+    build
+    if [[ "$1" == check ]]; then exec .build/offair --check; fi
+    if launchctl print "$domain/$label" >/dev/null 2>&1; then
+      echo "OffAir is installed. Use ./offair restart." >&2
+      exit 1
+    fi
+    exec .build/offair ;;
+  install)
+    build
+    mkdir -p "$dir" "$(dirname "$plist")"
+    config=$(mktemp .build/agent.XXXXXX)
+    trap 'unlink "$config"' EXIT
+    plutil -create xml1 "$config"
+    plutil -insert Label -string "$label" "$config"
+    plutil -insert ProgramArguments -array "$config"
+    plutil -insert ProgramArguments.0 -string "$bin" "$config"
+    plutil -insert RunAtLoad -bool YES "$config"
+    plutil -insert EnvironmentVariables -dictionary "$config"
+    plutil -insert EnvironmentVariables.OFFAIR_EXTRA_IDS -string "${OFFAIR_EXTRA_IDS:-}" "$config"
+    plutil -lint "$config"
+    stop
+    install -m 755 .build/offair "$bin"
+    install -m 644 "$config" "$plist"
+    launchctl bootstrap "$domain" "$plist"
+    echo "OffAir starts at login. Grant Accessibility to $bin and check the menu bar." ;;
+  restart) launchctl kickstart -k "$domain/$label" ;;
+  status) launchctl print "$domain/$label" | grep -E 'state =|pid =|last exit code =' ;;
+  uninstall)
+    stop
+    if [[ -f "$plist" ]]; then unlink "$plist"; fi
+    if [[ -f "$bin" ]]; then unlink "$bin"; fi
+    echo "OffAir removed. You can remove its Accessibility permission in System Settings." ;;
+  *) echo 'Usage: ./offair {install|status|restart|uninstall|check|build|run}'; exit 2 ;;
+esac
