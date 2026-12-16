@@ -29,9 +29,11 @@ Quit other copies of this utility before installation. Two processes can race to
 | Software | Status |
 | --- | --- |
 | Wispr Flow | Default dictation source. Works independently of how you start it. |
-| Slack desktop huddles | Mute and restore observed in live testing of the prototype. |
+| Slack desktop huddles | Mute and restore verified in a live huddle using the public installer. |
 | Microsoft Teams desktop | Mute and restore observed in three consecutive prototype trials. |
-| Google Meet in Chrome | Experimental. Keep the meeting tab selected in its own window. Live verification pending. |
+| Google Meet in Chrome | Mute and restore verified in a live browser call. Keep the Meet tab selected in its own window. |
+
+**Google Meet setup** — Join at [meet.google.com](https://meet.google.com) in Chrome. Allow microphone access and check that Meet can use your mic before starting dictation. If Meet reports a microphone problem, resolve it first. OffAir needs Chrome to be using the microphone to detect the call.
 
 Use one call at a time with English meeting controls. Hidden buttons, multiple input processes, a browser sharing audio between tabs, or an app update can prevent detection. A speaker mute warning tells you about playback. Check the meeting's **microphone** icon to know whether others can hear you.
 
